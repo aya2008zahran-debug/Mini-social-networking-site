@@ -2,41 +2,43 @@ import React, { useState, useEffect } from 'react'
 import { Image, MoreHorizontal, Heart, MessageCircle, Share2, Send } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import PostCard from './PostCard'
+import { useAuth } from '../context/AuthContext'
 
 export default function Feed() {
+  const { user } = useAuth()
   const [posts, setPosts] = useState([])
   const [newPost, setNewPost] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     fetchPosts()
     const subscription = supabase
-      .channel('posts')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, () => fetchPosts())
+      .channel('posts_channel')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, fetchPosts)
       .subscribe()
-
-    return () => subscription.unsubscribe()
+    return () => { supabase.removeChannel(subscription) }
   }, [])
 
   async function fetchPosts() {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from('posts')
       .select('*')
       .order('created_at', { ascending: false })
-    
     if (data) setPosts(data)
-    setLoading(false)
   }
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!newPost.trim()) return
-
-    const { error } = await supabase.from('posts').insert([
-      { content: newPost, user_name: 'Guest User', handle: '@guest_orbit' }
-    ])
-
+    if (!newPost.trim() || !user) return
+    setLoading(true)
+    const { error } = await supabase.from('posts').insert([{ 
+      content: newPost, 
+      user_name: user?.user_metadata?.full_name || 'Orbit User',
+      handle: user?.email?.split('@')[0] || 'orbit',
+      author_id: user.id
+    }])
     if (!error) setNewPost('')
+    setLoading(false)
   }
 
   return (

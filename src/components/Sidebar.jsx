@@ -1,13 +1,23 @@
 import React from 'react'
-import { Home, Bell, User, Hash, Bookmark, MoreHorizontal, LayoutGrid } from 'lucide-react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { Home, Bell, User, Hash, Bookmark, LogOut, LayoutGrid } from 'lucide-react'
 
-export default function Sidebar({ activeTab, setActiveTab }) {
+export default function Sidebar() {
+  const { user, signOut } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    await signOut()
+    navigate('/login')
+  }
+
   const menuItems = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'explore', label: 'Explore', icon: Hash },
-    { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
-    { id: 'profile', label: 'Profile', icon: User },
+    { id: 'home', label: 'Home', icon: Home, path: '/' },
+    { id: 'explore', label: 'Explore', icon: Hash, path: '/explore' },
+    { id: 'notifications', label: 'Notifications', icon: Bell, path: '/notifications' },
+    { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, path: '/bookmarks' },
+    { id: 'profile', label: 'Profile', icon: User, path: '/profile' },
   ]
 
   return (
@@ -22,35 +32,43 @@ export default function Sidebar({ activeTab, setActiveTab }) {
       <nav className="flex flex-col gap-2">
         {menuItems.map((item) => {
           const Icon = item.icon
-          const isActive = activeTab === item.id
           return (
-            <button
+            <NavLink
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`flex items-center gap-4 px-5 py-4 rounded-[1.5rem] transition-all duration-300 group
+              to={item.path}
+              className={({ isActive }) => `
+                flex items-center gap-4 px-5 py-4 rounded-[1.5rem] transition-all duration-300 group
                 ${isActive ? 'bg-indigo-500/10 text-indigo-400' : 'text-slate-400 hover:bg-white/5 hover:text-white'}
               `}
             >
-              <Icon size={24} className={`${isActive ? 'animate-heart' : 'group-hover:scale-110 transition-transform duration-300'}`} />
-              <span className="font-semibold text-lg">{item.label}</span>
-            </button>
+              {({ isActive }) => (
+                <>
+                  <Icon size={24} className={`${isActive ? 'animate-heart text-indigo-400' : 'group-hover:scale-110 transition-transform duration-300'}`} />
+                  <span className="font-semibold text-lg">{item.label}</span>
+                </>
+              )}
+            </NavLink>
           )
         })}
       </nav>
 
-      <button className="mt-8 btn-primary w-full py-5 text-lg font-bold rounded-[1.5rem] shadow-xl hover:shadow-indigo-500/40 transform active:scale-95 transition-all">
-        Create Post
-      </button>
-
-      <div className="mt-auto pt-8">
-        <div className="flex items-center gap-3 p-4 glass-dark rounded-[1.5rem] border border-white/5 hover:bg-white/5 transition-colors cursor-pointer group">
+      <div className="mt-auto pt-8 space-y-4">
+        {/* User Card */}
+        <div className="flex items-center gap-3 p-4 glass-dark rounded-[1.5rem] border border-white/5 group">
           <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 border-2 border-white/10" />
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-sm truncate text-white">Guest User</p>
-            <p className="text-xs text-slate-500">@guest_orbit</p>
+            <p className="font-bold text-sm truncate text-white">{user?.user_metadata?.full_name || 'User'}</p>
+            <p className="text-xs text-slate-500 truncate">{user?.email}</p>
           </div>
-          <MoreHorizontal size={18} className="text-slate-500" />
         </div>
+
+        {/* Logout Button */}
+        <button 
+          onClick={handleLogout}
+          className="flex items-center justify-center gap-2 w-full py-4 rounded-[1.5rem] text-slate-400 hover:text-rose-400 hover:bg-rose-500/5 transition-all text-sm font-bold"
+        >
+          <LogOut size={18} /> Logout
+        </button>
       </div>
     </div>
   )

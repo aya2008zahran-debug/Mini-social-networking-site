@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Heart, MessageCircle, Share2, MoreHorizontal, Globe } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
@@ -16,14 +17,14 @@ export default function PostCard({ post }) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-white/10" />
-          <div>
+          <Link to={`/profile/${post.author_id}`}>
             <h4 className="font-bold text-white group-hover:text-indigo-400 transition-colors tracking-wider text-sm">{post.user_name}</h4>
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <span>{post.handle}</span>
               <span>•</span>
               <Globe size={12} />
             </div>
-          </div>
+          </Link>
         </div>
         <button className="text-slate-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-xl">
           <MoreHorizontal size={20} />
